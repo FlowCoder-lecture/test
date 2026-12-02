@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3C 조사 대시보드 — 국내 치과용 임플란트 시장</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#f4f5f7; --surface:#ffffff; --line:#e3e5e8; --grid:#eceef0;
+  --text:#191919; --text2:#666666; --text3:#8a8f96;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --neutral:#b9bec5; --neutral2:#d7dade;
+  --warn-bg:#fff6e0; --warn-line:#f2c14e; --miss:#a33a3a; --link:#1757ac;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --page:#121212; --surface:#191919; --line:#303030; --grid:#2a2a2a;
+    --text:#efefef; --text2:#9c9c9c; --text3:#7d7d7d;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --neutral:#5b5f66; --neutral2:#3a3d42;
+    --warn-bg:#2b2412; --warn-line:#8a6a1a; --miss:#eb6263; --link:#84b9f3;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:14px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+a{color:var(--link)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header h1{font-size:24px;margin:0 0 4px}
+header p{margin:0;color:var(--text2)}
+.hd{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--s1);border-color:var(--s1);color:#fff}
+.notice{margin:18px 0;padding:12px 14px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:10px;font-size:13px}
+.notice b{font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0 8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .l{color:var(--text2);font-size:12px}
+.kpi .v{font-size:26px;font-weight:700;margin:2px 0;letter-spacing:-.5px}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .d{color:var(--text2);font-size:12px}
+.kpi .d a{font-size:12px}
+h2{font-size:18px;margin:34px 0 4px}
+h2 .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--text2);border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:middle}
+.lead{color:var(--text2);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}
+.card h3{font-size:15px;margin:0}
+.card .sub{color:var(--text2);font-size:12px;margin:2px 0 12px}
+.card .src{margin-top:auto;padding-top:12px;color:var(--text3);font-size:11.5px;line-height:1.5}
+.card .src a{color:var(--link)}
+.card.wide{grid-column:1/-1}
+.note{margin-top:10px;font-size:12px;color:var(--text2)}
+.note.warn{color:var(--miss)}
+.tbl{display:none}
+body.show-table .chart{display:none}
+body.show-table .tbl{display:block}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--grid);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.miss{color:var(--miss);font-weight:600}
+/* hbar */
+.hb{display:grid;grid-template-columns:minmax(70px,auto) 1fr auto;gap:8px 10px;align-items:center}
+.hb .lab{font-size:12.5px}
+.hb .trk{height:20px;background:transparent;border-left:1px solid var(--neutral2)}
+.hb .bar{height:100%;border-radius:0 4px 4px 0;min-width:2px;transition:filter .12s}
+.hb .bar:hover,.hb .bar:focus{filter:brightness(1.12);outline:2px solid var(--text);outline-offset:1px}
+.hb .val{font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
+.hb .val em{font-style:normal;color:var(--text2);font-size:11.5px;margin-left:4px}
+.metric{font-size:12px;font-weight:600;color:var(--text2);margin:12px 0 6px}
+.metric:first-child{margin-top:0}
+/* columns */
+.cols{display:flex;align-items:flex-end;gap:18px;height:210px;padding:0 6px;border-bottom:1px solid var(--neutral2)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.col .top{font-size:12.5px;font-variant-numeric:tabular-nums;margin-bottom:4px;text-align:center;display:block}
+.col .top em{display:block;font-style:normal;font-size:11px;color:var(--text2)}
+.col .bar{width:100%;max-width:90px;border-radius:4px 4px 0 0;min-height:2px}
+.col .bar:hover,.col .bar:focus{filter:brightness(1.12);outline:2px solid var(--text);outline-offset:1px}
+.xl{display:flex;gap:18px;padding:6px 6px 0}
+.xl div{flex:1;text-align:center;font-size:12px;color:var(--text2)}
+/* stack */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.st{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
+.st .row{display:flex;height:26px;gap:2px}
+.st .note{margin-top:3px;font-size:11.5px}
+.st .seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#fff;border-radius:3px;min-width:0;overflow:hidden;white-space:nowrap}
+.st .seg.dark{color:#111}
+.st .seg:hover,.st .seg:focus{outline:2px solid var(--text);outline-offset:1px}
+/* comparison */
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.miss-list li{margin:4px 0}
+.srcgrid{columns:2 340px;column-gap:28px;font-size:12.5px}
+.srcgrid h4{margin:10px 0 3px;font-size:13px;break-after:avoid}
+.srcgrid ul{margin:0;padding-left:18px}
+.srcgrid li{margin:2px 0;break-inside:avoid}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--text);color:var(--surface);padding:6px 9px;border-radius:6px;font-size:12px;max-width:260px;display:none;line-height:1.4}
+@media (max-width:560px){.hb{grid-template-columns:auto 1fr auto}.cols{gap:10px}.xl{gap:10px}}
+@media print{.btn{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hd">
+  <div>
+    <h1>3C 조사 대시보드 — 국내 치과용 임플란트 시장</h1>
+    <p>고객·시장(Customer) / 경쟁사(Competitor) · 조사일 2026-12-02 · 원본: 3C_조사결과.md</p>
+  </div>
+  <button class="btn" id="toggle" aria-pressed="false">표로 보기</button>
+</header>
+
+<div class="notice">
+  <b>읽기 전 유의.</b> 모든 수치는 3C_조사결과.md에 적힌 값 그대로이며, 카드마다 출처 링크와 기준일을 붙였습니다.
+  DART 원문은 직접 열람하지 못했고 공시를 인용한 보도·집계 사이트 값입니다. 기준일이 다른 수치끼리는 비교하지 마십시오.
+  이 화면의 「계산」 표시 값은 원문 수치로 산출한 값입니다. 자사(Company) 분석은 이 화면에 없습니다.
+</div>
+
+<section class="kpis" id="kpis"></section>
+
+<h2>1. 고객 · 시장 <span class="tag">Customer / Market</span></h2>
+<p class="lead">성숙기 시장에 고령화와 건강보험 확대라는 수요 요인이 겹칩니다. 시장 규모는 2023년이 가장 최근 값입니다.</p>
+<div class="grid" id="g1"></div>
+
+<h2>2. 경쟁사 <span class="tag">Competitor</span></h2>
+<p class="lead">점유율 1·2위 오스템임플란트, 덴티움과 상장사 디오 3곳입니다. 가격대(제조사 공급가)는 3곳 모두 자료를 못 찾았습니다.</p>
+<div class="grid" id="g2"></div>
+
+<h2>3. 자료 못 찾음 목록 <span class="tag">추가 조사 후보</span></h2>
+<div class="card wide" id="miss"></div>
+
+<h2>4. 출처 목록</h2>
+<div class="card wide"><div class="srcgrid" id="srcs"></div></div>
+</div>
+<div id="tip"></div>
+
+<script>
+const fmt = n => n.toLocaleString('ko-KR');
+const el = (t, cls, html) => { const e=document.createElement(t); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+const A = (u,t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+
+/* ---------- 출처 (이름 · 링크 · 기준일) ---------- */
+const SRC = {
+  ib:   ['IB토마토','https://www.ibtomato.com/ExternalView.aspx?type=1&no=19559','2026-09-18'],
+  mfds: ['뉴시스(식약처 발표)','https://www.newsis.com/view/NISX20260528_0003646894','2026-05-28'],
+  khan: ['경향신문(인구주택총조사)','https://www.khan.co.kr/article/202607281341001/amp','2026-07-28'],
+  dnews:['치과신문(건정심 의결)','https://www.dentalnews.or.kr/mobile/article.html?no=48170','2026-09-10'],
+  etoday:['이투데이','https://bravo.etoday.co.kr/view/atc_view/20024','2026-09-08'],
+  fn:   ['파이낸셜뉴스(덴트포토 설문)','https://www.fnnews.com/news/202606290937301822','2026-06-29'],
+  tf:   ['더팩트(덴트포토 설문)','https://news.tf.co.kr/read/ogmeta/2337331.htm','2026-06-29'],
+  deal: ['딜사이트(오스템)','https://dealsite.co.kr/articles/171784','2026-11-06'],
+  youth:['청년일보(오스템 매출)','https://www.youthdaily.co.kr/news/article.html?no=225235','2026-08-18'],
+  kormedi:['코메디닷컴(덴티움)','https://kormedi.com/2902821/','2026-11-14'],
+  kiwoom:['키움증권(덴티움)','https://bbn.kiwoom.com/rfCR11960','2026-03-04'],
+  etf145:['etfshopping(덴티움)','https://etfshopping.com/stock/145720/earnings','2026-05-12, 2026-08-11 공시'],
+  dmedi:['데일리메디(디오)','https://dailymedi.com/news/news_view.php?wr_id=933892','2026-02-12'],
+  etf039:['etfshopping(디오)','https://etfshopping.com/stock/039840/earnings','2026-04-16 공시'],
+  im:   ['iM증권(디오 지역별 매출)','https://stock.pstatic.net/stock-research/company/61/20260615_company_439637000.pdf','2026-06-15'],
+  mt:   ['머니투데이(덴티움 중국)','https://www.mt.co.kr/thebio/2026/02/09/2026020915120894087','2026-02-09'],
+  vn:   ['더밸류뉴스(오스템 2024)','https://www.thevaluenews.co.kr/news/view.php?idx=190859','2025-06-19'],
+  dentn:['치과신문(New KS)','https://dentalnews.or.kr/mobile/article.html?no=47410','2026-05-31'],
+  dentium:['치과신문(덴티움 SIDEX)','https://www.dentalnews.or.kr/news/article.html?no=47351','2026-05'],
+  unicon:['치과신문(디오 UNICON)','https://www.dentalnews.or.kr/mobile/article.html?no=45034','2025-08-31'],
+  nt:   ['뉴스토마토(오스템 노조)','https://newstomato.com/ReadNews.aspx?no=1310658','2026-08-19'],
+  insight:['인사이트(오스템 영구채)','https://www.insight.co.kr/news/580937','2026-11-07'],
+  dionavi:['치과신문(디오나비)','https://dentalnews.or.kr/news/article.html?no=48083','2026-07 말 기준'],
+  dailypharm:['데일리팜(비급여 가격)','https://www.dailypharm.com/user/news/2504','2025-09-03'],
+  zir:  ['치과신문 논단(지르코니아 평균가)','https://www.dentalnews.or.kr/news/article.html?no=45139','2025-09-12'],
+  stat: ['뉴시스(고령자 통계)','https://www.newsis.com/view/NISX20250929_0003347644','2025-09-29']
+};
+const srcLine = keys => '출처: ' + keys.map(k => `${A(SRC[k][1],SRC[k][0])} (${SRC[k][2]})`).join(' · ');
+const srcTxt  = keys => keys.map(k => `${SRC[k][0]} ${SRC[k][2]}`).join(' / ');
+
+/* ---------- 차트 부품 ---------- */
+const tip = document.getElementById('tip');
+function bindTip(node, text){
+  node.setAttribute('data-tip', text); node.setAttribute('tabindex','0'); node.setAttribute('aria-label', text);
+  const show = e => { tip.textContent = text; tip.style.display='block';
+    const x = e.clientX ?? node.getBoundingClientRect().left, y = e.clientY ?? node.getBoundingClientRect().top;
+    tip.style.left = Math.min(x+12, innerWidth-280)+'px'; tip.style.top = (y+14)+'px'; };
+  node.addEventListener('mousemove', show); node.addEventListener('focus', show);
+  node.addEventListener('mouseleave', ()=>tip.style.display='none'); node.addEventListener('blur', ()=>tip.style.display='none');
+}
+function hbar(items, {max, f=fmt, unit=''}={}){
+  const m = max ?? Math.max(...items.map(i=>i.v));
+  const box = el('div','hb');
+  items.forEach(i=>{
+    box.appendChild(el('div','lab',i.label));
+    const trk = el('div','trk'); const bar = el('div','bar'); bar.style.width = (i.v/m*100)+'%'; bar.style.background = i.color;
+    bindTip(bar, `${i.label}: ${f(i.v)}${unit}${i.tip?' · '+i.tip:''}`); trk.appendChild(bar); box.appendChild(trk);
+    box.appendChild(el('div','val', `${f(i.v)}${unit}` + (i.note?`<em>${i.note}</em>`:'')));
+  });
+  return box;
+}
+function cols(items, {f=fmt, unit=''}={}){
+  const wrap = el('div'); const c = el('div','cols'); const x = el('div','xl');
+  const m = Math.max(...items.map(i=>i.v));
+  items.forEach(i=>{
+    const col = el('div','col'); col.appendChild(el('span','top', `${f(i.v)}${unit}` + (i.note?`<em>${i.note}</em>`:'')));
+    const bar = el('div','bar'); bar.style.height = (i.v/m*150)+'px'; bar.style.background = i.color;
+    bindTip(bar, `${i.label}: ${f(i.v)}${unit}${i.tip?' · '+i.tip:''}`); col.appendChild(bar); c.appendChild(col);
+    x.appendChild(el('div',null,i.label));
+  });
+  wrap.append(c,x); return wrap;
+}
+function stack(rows, series){
+  const wrap = el('div');
+  const lg = el('div','legend'); series.forEach(s=>lg.appendChild(el('span',null,`<i style="background:${s.color}"></i>${s.name}`))); wrap.appendChild(lg);
+  const g = el('div','st');
+  rows.forEach(r=>{
+    g.appendChild(el('div',null,r.label));
+    const row = el('div','row');
+    series.forEach((s,k)=>{
+      const v = r.vals[k]; const seg = el('div','seg'+(s.darkText?' dark':''), v>=30 ? v.toFixed(1)+'%' : '');
+      seg.style.width = v+'%'; seg.style.background = s.color;
+      bindTip(seg, `${r.label} · ${s.name}: ${v.toFixed(1)}%${r.amts&&r.amts[k]?` (${r.amts[k]})`:''}`); row.appendChild(seg);
+    });
+    const cell = el('div'); cell.appendChild(row);
+    cell.appendChild(el('div','note', series.map((s,k)=>`<span style="white-space:nowrap"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color};margin-right:4px"></i>${s.name} ${r.vals[k].toFixed(1)}%</span>`).join(' &nbsp; ')));
+    g.appendChild(cell);
+  });
+  wrap.appendChild(g); return wrap;
+}
+function table(head, rows){
+  return `<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${/^[\d,.%+\-−~약 ]+(억 원|%|건|원|만 명)?$/.test(String(c).replace(/<[^>]+>/g,''))&&i>0?'num':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function card(parent,{title,sub,chart,head,rows,src,note,warn,wide}){
+  const c = el('div','card'+(wide?' wide':'')); c.appendChild(el('h3',null,title)); if(sub) c.appendChild(el('div','sub',sub));
+  const ch = el('div','chart'); ch.appendChild(chart); if(note) ch.appendChild(el('div','note'+(warn?' warn':''),note)); c.appendChild(ch);
+  const tb = el('div','tbl'); tb.innerHTML = table(head, rows); c.appendChild(tb);
+  c.appendChild(el('div','src',srcLine(src))); parent.appendChild(c);
+}
+const CO = {os:'var(--s1)', dn:'var(--s2)', dio:'var(--s3)'};
+
+/* ---------- KPI ---------- */
+const kp = document.getElementById('kpis');
+[
+ ['국내 임플란트 시장 규모','약 7,600','억 원','2023년 · 2018년 4,900억 원에서 증가','ib'],
+ ['임플란트 고정체 생산액','2조 4,429','억 원','2025년 · 전년 대비 +12.2% (수출 포함 생산액)','mfds'],
+ ['65세 이상 인구 비중','20.7','%','2025-11-01 · 처음 20% 초과','khan'],
+ ['국산 임플란트 점유율','96','% 이상','기사 표현. 기준 연도 명시 없음','ib'],
+ ['완전 무치악 건강보험 적용','2027-01-01','','만 65세 이상 · 고령자 7만 명 혜택','dnews']
+].forEach(k=>{
+  const d = el('div','kpi',`<div class="l">${k[0]}</div><div class="v">${k[1]}<small>${k[2]}</small></div><div class="d">${k[3]} · ${A(SRC[k[4]][1],'출처')} (${SRC[k[4]][2]})</div>`);
+  kp.appendChild(d);
+});
+
+/* ---------- 1. 고객·시장 ---------- */
+const g1 = document.getElementById('g1');
+card(g1,{
+  title:'국내 임플란트 시장 규모', sub:'단위: 억 원 · 2018년 → 2023년',
+  chart: cols([{label:'2018년',v:4900,color:'var(--s1)'},{label:'2023년 (약)',v:7600,color:'var(--s1)'}],{unit:'억'}),
+  note:'⚠ 기사는 연평균 성장률을 「5~7%대」로 적었으나, 4,900억→7,600억(5년)으로 계산하면 연평균 약 9.2%입니다(계산). 2024·2025년 시장 규모는 자료 못 찾음.',
+  warn:true, head:['연도','시장 규모(억 원)'], rows:[['2018년','4,900'],['2023년','약 7,600'],['2024·2025년','<span class="miss">자료 못 찾음</span>']], src:['ib']
+});
+card(g1,{
+  title:'인구 1만 명당 임플란트 식립 건수', sub:'단위: 건 · 2024년 기준 · 한국 vs 해외 4개국',
+  chart: hbar([{label:'한국',v:883,color:'var(--s1)'},{label:'스페인',v:432,color:'var(--neutral)'},{label:'프랑스',v:278,color:'var(--neutral)'},{label:'독일',v:213,color:'var(--neutral)'},{label:'미국',v:207,color:'var(--neutral)'}],{unit:'건'}),
+  note:'기사는 한국을 식립률이 가장 높은 성숙기 시장으로 설명합니다.', head:['국가','건수(1만 명당)'], rows:[['한국','883'],['스페인','432'],['프랑스','278'],['독일','213'],['미국','207']], src:['ib']
+});
+card(g1,{
+  title:'치과의사 설문: 오스템임플란트 vs 2위 브랜드', sub:'덴트포토 회원 설문 · 2026-06-29',
+  chart: (()=>{ const w=el('div'); w.appendChild(el('div','metric','브랜드 신뢰도 (회원 2,000명 중 응답)'));
+    w.appendChild(hbar([{label:'오스템임플란트',v:44.5,color:CO.os,note:'889명'},{label:'2위 브랜드',v:22.6,color:'var(--neutral)',note:'451명'}],{max:60,f:n=>n.toFixed(1),unit:'%'}));
+    w.appendChild(el('div','metric','가장 많이 사용 (시술 치과의사 1,704명 중)'));
+    w.appendChild(hbar([{label:'오스템임플란트',v:47.1,color:CO.os,note:'803명'},{label:'2위 브랜드',v:20.5,color:'var(--neutral)'}],{max:60,f:n=>n.toFixed(1),unit:'%'})); return w; })(),
+  note:'덴트포토 회원 한정 설문이며 전체 시장 점유율을 대변하지 않습니다. 보도 내용은 오스템임플란트 발표 기반입니다. 선택 기준을 직접 물은 정량 설문은 자료 못 찾음.',
+  warn:true, head:['지표','오스템임플란트','2위 브랜드'], rows:[['브랜드 신뢰도','44.5% (889명)','22.6% (451명)'],['가장 많이 사용','47.1% (803명)','20.5%']], src:['fn','tf']
+});
+card(g1,{
+  title:'수요 변화 요인', sub:'고령화와 건강보험 확대',
+  chart: (()=>{ const w=el('div'); w.innerHTML = `
+    <div class="metric">고령 인구</div>
+    <div class="hb" style="grid-template-columns:auto 1fr">
+      <div class="lab">인구주택총조사</div><div>1,072만 3천 명 · 전체의 <b>20.7%</b> (2025-11-01, 처음 20% 초과)</div>
+      <div class="lab">고령자 통계</div><div>1,051만 4천 명 · 전체의 <b>20.3%</b> (2025년, 발표 2025-09-29)</div></div>
+    <div class="note">두 통계는 조사 기준이 달라 값이 다릅니다. 같은 기준끼리만 비교하십시오.</div>
+    <div class="metric">건강보험 임플란트</div>
+    <div class="hb" style="grid-template-columns:auto 1fr">
+      <div class="lab">현행</div><div>만 65세 이상 평생 2개, 본인부담 30%. 2025년 2월부터 지르코니아 보철물도 적용. 완전 무치악은 적용 불가</div>
+      <div class="lab">확대</div><div><b>2027-01-01</b>부터 만 65세 이상 완전 무치악 환자 적용 (건정심 의결 2026-09-08, 대상 7만 명)</div></div>`; return w; })(),
+  head:['항목','내용'], rows:[['65세 이상 비중(인구주택총조사)','20.7% (2025-11-01)'],['65세 이상 비중(고령자 통계)','20.3% (2025년)'],['건강보험 확대 시행일','2027-01-01'],['확대 대상','고령자 7만 명']], src:['khan','stat','dnews','etoday']
+});
+card(g1,{
+  title:'치과 시술 가격 (환자 부담 기준)', sub:'제조사 공급가가 아니라 치과가 환자에게 받는 가격',
+  chart: cols([{label:'2024년',v:1161000,color:'var(--s1)'},{label:'2025년',v:1140000,color:'var(--s1)'}],{f:n=>fmt(n),unit:'원'}),
+  note:'지르코니아 임플란트 평균가, 1.8% 하락(심평원 자료를 인용한 칼럼). 개별 기관 예시: 중간 120만 원(부산 E의원), 최대 250만 원(서울 F의원)은 전국 평균이 아닙니다. 막대 높이 차이가 작아 보이는 것은 값 차이가 1.8%뿐이기 때문입니다.',
+  head:['연도','지르코니아 임플란트 평균가'], rows:[['2024년','1,161,000원'],['2025년','1,140,000원']], src:['zir','dailypharm']
+});
+
+/* ---------- 2. 경쟁사 ---------- */
+const g2 = document.getElementById('g2');
+card(g2,{
+  title:'2025년 연간 매출', sub:'단위: 억 원 (연결) · 전년 대비 증감은 괄호',
+  chart: hbar([{label:'오스템임플란트',v:13327,color:CO.os,note:'+1.3%'},{label:'덴티움',v:3465,color:CO.dn,note:'−15.0%'},{label:'디오',v:1641,color:CO.dio,note:'+37%'}],{unit:'억'}),
+  note:'오스템 +1.3%(2024년 1조 3,155억 원 대비)와 디오 +37%는 원문 표기, 덴티움 −15.0%는 키움증권 표기입니다. 2025년 3개사 값은 서로 다른 출처에서 확인했으며 DART 원문 대조는 아직입니다.',
+  head:['회사','2025 매출(억 원)','전년 대비'], rows:[['오스템임플란트','13,327','+1.3%'],['덴티움','3,465','−15.0%'],['디오','1,641','+37%']], src:['youth','kormedi','dmedi','vn','kiwoom']
+});
+card(g2,{
+  title:'2025년 영업이익과 영업이익률', sub:'단위: 억 원 · 영업이익률은 영업이익÷매출로 계산',
+  chart: hbar([{label:'오스템임플란트',v:801,color:CO.os,note:'6.0% (계산)'},{label:'덴티움',v:641,color:CO.dn,note:'18.5% (계산)'},{label:'디오',v:101,color:CO.dio,note:'6.2% (계산)'}],{unit:'억'}),
+  note:'오스템은 영업이익 49.9% 감소, 당기순손실 141억 원(브라질 임플라실 인수 영업권 손상차손 반영). 영업이익 801억 원은 링크가 열리지 않은 딜사이트 한 곳에만 의존하므로 미확인입니다.',
+  warn:true, head:['회사','영업이익(억 원)','영업이익률(계산)'], rows:[['오스템임플란트','801','6.0%'],['덴티움','641','18.5%'],['디오','101','6.2%']], src:['deal','kormedi','dmedi']
+});
+card(g2,{
+  title:'덴티움 2026년 분기 매출', sub:'단위: 억 원 · 괄호는 전년 동기 대비',
+  chart: cols([{label:'1분기',v:714,color:CO.dn,note:'−7.1%'},{label:'2분기',v:893,color:CO.dn,note:'+8.6%'},{label:'3분기',v:782.79,color:CO.dn,note:'+0.1%'}],{f:n=>Number.isInteger(n)?fmt(n):n.toFixed(2),unit:'억'}),
+  note:'3분기 영업이익 159억 1,400만 원(+27.6%)이지만 당기순손실 79억 5,800만 원으로 적자전환했습니다. 1·2분기는 공시 집계 사이트 값입니다.',
+  head:['분기','매출(억 원)','전년 동기 대비'], rows:[['2026 1분기','714','−7.1%'],['2026 2분기','893','+8.6%'],['2026 3분기','782.79','+0.1%']], src:['etf145','kormedi']
+});
+card(g2,{
+  title:'덴티움 매출 구성 변화', sub:'매출 대비 비중(%) · 기타는 100%에서 두 항목을 뺀 계산 값',
+  chart: stack([
+    {label:'2024년',vals:[82.3,7.2,10.5],amts:['3,354억','293억','']},
+    {label:'2025년',vals:[79.1,11.7,9.2],amts:['2,740억','408억','']},
+    {label:'2026 상반기',vals:[74.9,12.3,12.8],amts:['1,204억','198억','']}
+  ],[{name:'임플란트',color:'var(--s1)'},{name:'디지털 덴티스트리',color:'var(--s2)'},{name:'기타(계산)',color:'var(--neutral)',darkText:true}]),
+  note:'임플란트 비중이 줄고 디지털 덴티스트리 비중이 늘고 있습니다. 중국 매출 비중은 2025년 3분기 기준 42.2%(2023년 51.4%).',
+  head:['기간','임플란트','디지털 덴티스트리','기타(계산)'], rows:[['2024년','82.3% (3,354억)','7.2% (293억)','10.5%'],['2025년','79.1% (2,740억)','11.7% (408억)','9.2%'],['2026 상반기','74.9% (1,204억)','12.3% (198억)','12.8%']], src:['ib','mt']
+});
+card(g2,{
+  title:'디오 지역별 매출 비중 (2026년 1분기)', sub:'단위: % · 기사에 적힌 지역만 표시',
+  chart: hbar([{label:'중국',v:25.4,color:CO.dio},{label:'한국',v:17.2,color:CO.dio},{label:'튀르키예',v:8.0,color:CO.dio},{label:'포르투갈',v:7.7,color:CO.dio},{label:'인도',v:5.8,color:CO.dio},{label:'미국',v:5.8,color:CO.dio}],{max:30,f:n=>n.toFixed(1),unit:'%'}),
+  note:'원문은 「등」으로 끝나 나머지 지역 비중은 표시하지 않았습니다. 중국 사천 공장은 2026년 7월 가동 예정으로 2차 VBP에 대응하는 계획입니다.',
+  head:['지역','비중(%)'], rows:[['중국','25.4%'],['한국','17.2%'],['튀르키예','8.0%'],['포르투갈','7.7%'],['인도','5.8%'],['미국','5.8%']], src:['im']
+});
+/* 비교표 */
+(()=>{
+  const rows = [
+   ['대표 제품','New KS 풀라인업(KS 3, KS 3T, KS 5), KS·TS·SS 라인','bright Implant, SuperLine, Implantium','UNICON, SICON, 디오나비'],
+   ['가격대(제조사 공급가)','<span class="miss">자료 못 찾음</span>','<span class="miss">자료 못 찾음</span>','<span class="miss">자료 못 찾음</span>'],
+   ['2026년 최근 실적','상반기 매출 6,911억 원(+5.2%), 영업이익 879억 원(+109.5%), 영업이익률 12.7%','3분기 매출 782억 7,900만 원, 영업이익 159억 1,400만 원, 당기순손실 79억 5,800만 원','1분기 매출 413억 원(+15.4%), 영업이익 41억 원(+173.2%)'],
+   ['핵심 이슈','2023년 MBK·UCK 인수 후 인력 감축·조직 통폐합 보도(사측 부인), 영구채 1,200억 원 발행 예정(연 6.8%)','중국 VBP 영향, 디지털 덴티스트리 확대, 자사주 소각 앞당김·120만 주 추가 취득 공시','중국 사천 공장 2026-07 가동 예정, 해외법인 2곳 추가·신제품 2개 출시 예정, 2026년 매출 2,000억 원 목표'],
+   ['최근 신제품·동향','New KS를 SIDEX 2026에서 공개(2026-05-31)','SIDEX 2026에서 bright CT, Dentium Link, Elite 구강스캐너 전시','UNICON KIT 유럽 MDR 인증(2026-04-15), 디오나비 누적 식립 120만 630개(2026-07 말)'],
+   ['2026년 3분기 실적','<span class="miss">자료 못 찾음</span>','782억 7,900만 원(위 기재)','<span class="miss">자료 못 찾음</span>']
+  ];
+  const c = el('div','card wide'); c.appendChild(el('h3',null,'경쟁사 3곳 비교'));
+  c.appendChild(el('div','sub','본 카드는 표로만 구성됩니다 · 영업이익 비교 등은 위 차트 참고'));
+  const b = el('div'); b.innerHTML = `<table class="cmp"><thead><tr><th></th><th><span class="dot" style="background:var(--s1)"></span>오스템임플란트</th><th><span class="dot" style="background:var(--s2)"></span>덴티움</th><th><span class="dot" style="background:var(--s3)"></span>디오</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  c.appendChild(b); c.appendChild(el('div','src', srcLine(['dentn','deal','nt','insight','dentium','kormedi','mt','etf039','im','unicon','dionavi'])));
+  g2.appendChild(c);
+})();
+
+/* ---------- 3. 자료 못 찾음 ---------- */
+document.getElementById('miss').innerHTML = `<table><thead><tr><th>항목</th><th>상태</th><th>추가로 찾을 곳</th></tr></thead><tbody>
+<tr><td>국내 임플란트 시장 규모 2024·2025년</td><td class="miss">자료 못 찾음</td><td>식약처 의료기기 통계 원문 PDF, 한국보건산업진흥원(KHIDI)</td></tr>
+<tr><td>최근 2년 국내 시장 성장률</td><td class="miss">자료 못 찾음</td><td>위와 동일, 치과의료정책연구원</td></tr>
+<tr><td>임플란트 시술 건수·환자 수 (최근 2년)</td><td class="miss">자료 못 찾음</td><td>건강보험심사평가원·국민건강보험공단 통계</td></tr>
+<tr><td>치과의 제품·제조사 선택 기준 (정량 설문)</td><td class="miss">자료 못 찾음</td><td>치과 전문지·커뮤니티 설문 원문</td></tr>
+<tr><td>제조사별 제품 공급가·가격대</td><td class="miss">자료 못 찾음</td><td>제조사 영업 자료(공개 출처 없음), 현장 인터뷰</td></tr>
+<tr><td>오스템임플란트·디오 2026년 3분기 실적</td><td class="miss">자료 못 찾음</td><td>DART 공시 원문</td></tr>
+<tr><td>점유율 3위 제조사 확정</td><td class="miss">자료 못 찾음</td><td>증권사 리포트, 치과 전문지</td></tr>
+<tr><td>오스템 매출의 국내·해외 비중 정확 수치</td><td class="miss">상충 보도로 확정 못 함</td><td>DART 사업보고서</td></tr></tbody></table>`;
+
+/* ---------- 4. 출처 ---------- */
+const groups = {
+ '고객·시장':['ib','mfds','khan','stat','dnews','etoday','fn','tf','zir','dailypharm'],
+ '오스템임플란트':['youth','deal','vn','dentn','nt','insight'],
+ '덴티움':['kormedi','kiwoom','etf145','mt','dentium'],
+ '디오':['dmedi','etf039','im','unicon','dionavi']
+};
+document.getElementById('srcs').innerHTML = Object.entries(groups).map(([g,ks])=>`<h4>${g}</h4><ul>${ks.map(k=>`<li>${A(SRC[k][1],SRC[k][0])} · ${SRC[k][2]}${k==='deal'?' <span class="miss">(링크 열리지 않음, 값은 검색 요약으로만 확인)</span>':''}</li>`).join('')}</ul>`).join('') +
+ '<h4>유의</h4><ul><li>DART 원문은 직접 열람하지 못했습니다. 중요한 수치는 보고서에 쓰기 전에 원문과 대조하십시오.</li><li>덴트포토 설문은 오스템임플란트 보도자료 기반이며 응답자가 덴트포토 회원으로 한정됩니다.</li><li>머니투데이 기사의 2025년 덴티움·디오 수치는 컨센서스(전망치)여서 사용하지 않았습니다.</li></ul>';
+
+/* ---------- 표 전환 ---------- */
+const tg = document.getElementById('toggle');
+tg.addEventListener('click',()=>{ const on = document.body.classList.toggle('show-table'); tg.setAttribute('aria-pressed', on); tg.textContent = on?'차트로 보기':'표로 보기'; });
+</script>
+</body>
+</html>
